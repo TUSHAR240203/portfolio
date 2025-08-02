@@ -1,0 +1,47 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+const int soilPin = A0;
+const int relayPin = 8;
+const int buzzerPin = 7;
+
+int threshold = 400;
+int moistureLevel;
+
+LiquidCrystal_I2C lcd(0x27, 16, 2); // Adjust to 0x3F if 0x27 doesn't work
+
+void setup() {
+  pinMode(relayPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  digitalWrite(relayPin, HIGH); // Pump off
+  digitalWrite(buzzerPin, LOW); // Buzzer off
+
+  lcd.begin();
+  lcd.backlight();
+  lcd.setCursor(0, 0);
+  lcd.print(" Self Irrigation ");
+
+  delay(2000);
+  lcd.clear();
+}
+
+void loop() {
+  moistureLevel = analogRead(soilPin);
+  lcd.setCursor(0, 0);
+  lcd.print("Moisture: ");
+  lcd.print(moistureLevel);
+
+  if (moistureLevel < threshold) {
+    digitalWrite(relayPin, LOW);   // Pump ON
+    digitalWrite(buzzerPin, HIGH); // Buzzer ON
+    lcd.setCursor(0, 1);
+    lcd.print("Pump: ON        ");
+  } else {
+    digitalWrite(relayPin, HIGH);   // Pump OFF
+    digitalWrite(buzzerPin, LOW);  // Buzzer OFF
+    lcd.setCursor(0, 1);
+    lcd.print("Pump: OFF       ");
+  }
+
+  delay(2000);
+}
